@@ -1,4 +1,7 @@
-led / optimized / DLL files
+# Model weights (download separately, see README)
+*.h5
+
+# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
 *$py.class

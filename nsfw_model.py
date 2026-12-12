@@ -1,25 +1,36 @@
-from typing import Tuple
-import tensorflow as tf
-from tensorflow.keras import layers
-import os
-import numpy as np
+"""Open NSFW (ResNet-50 variant) image classifier, re-implemented in tf.keras.
+
+Architecture and weights follow https://github.com/bhky/opennsfw2.
+"""
 import io
+import os
+from typing import Tuple
+
+import numpy as np
 import skimage.io
+import tensorflow as tf
 from PIL import Image
+from tensorflow.keras import layers
 
 NDFloat32Array = np.ndarray
 
-current_dir = os.path.dirname(os.path.abspath(__file__))
-
-# nsfw 실사 검출 모델 : https://github.com/bhky/opennsfw2
+# Photo-only model (original open_nsfw weights).
 NSFW_WEIGHT_FROM_PHOTO = 'open_nsfw_weights.h5'
-# nsfw 실사 + 애니메이션 검출 모델 : https://www.notion.so/snaps-corp/NSFW-Model-64912e8ec9534225aa08f7cf555b4fd7?pvs=4
+# Photo + animation model (open_nsfw fine-tuned on extra animation images).
 NSFW_WEIGHT_FROM_PHOTO_WITH_ANIMATION = 'open_nsfw_weights_v_1.0.0.h5'
+
+# Inside the Lambda image the weights live in /var/task (see Dockerfile).
+DEFAULT_WEIGHTS_PATH = os.path.join('/var/task', NSFW_WEIGHT_FROM_PHOTO)
+DEFAULT_THRESHOLD = 0.9
 
 
 class NsfwModel(object):
+    """Wraps the network and turns a PIL image into {'type': 0|1, 'confidence': float}.
 
-    def __init__(self, weights_path='/var/task/'+NSFW_WEIGHT_FROM_PHOTO, threshold=0.9):
+    type is 1 (NSFW) when the NSFW probability is above threshold, otherwise 0.
+    """
+
+    def __init__(self, weights_path=DEFAULT_WEIGHTS_PATH, threshold=DEFAULT_THRESHOLD):
         self._model = self.get_model(weights_path)
         self._threshold = threshold
 

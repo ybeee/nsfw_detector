@@ -1,6 +1,7 @@
-numpy>=1.22.0
-opencv-python>=4.0.0.0
+numpy>=1.22,<2
 Pillow>=9.0.0
-scikit-image>=0.18.0
-tensorflow>=2.0.0
-tqdm>=4.62
+requests>=2.28
+scikit-image>=0.19
+# The model is built with tf.keras graph ops (tf.pad on Keras tensors), which Keras 3
+# (TensorFlow 2.16+) no longer allows, so stay on TensorFlow 2.x with Keras 2.
+tensorflow>=2.12,<2.16
